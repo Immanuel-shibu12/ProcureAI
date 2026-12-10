@@ -1,0 +1,9 @@
+.env
+__pycache__/
+*.pkl
+*.pyc
+processed_data/
+logs/
+DATA/
+models/
+.streamlit/secrets.toml

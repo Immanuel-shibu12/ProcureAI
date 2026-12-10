@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProcureAI — Spend Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- Page-Transition Loading Overlay -->
+  <div id="page-loader" class="page-loader is-hidden" aria-live="polite">
+    <div class="loader-card">
+      <div class="loader-logo">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="12" width="4" height="9" rx="1" fill="#fff"/>
+          <rect x="10" y="7" width="4" height="14" rx="1" fill="#fff"/>
+          <rect x="17" y="3" width="4" height="18" rx="1" fill="#fff"/>
+        </svg>
+      </div>
+      <div class="loader-title">Procure<span>AI</span></div>
+      <div id="loader-status" class="loader-status">Initializing spend intelligence...</div>
+      <div class="loader-bar-track">
+        <div id="loader-bar-fill" class="loader-bar-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ambient background & mouse follower -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div id="cursor-glow" class="cursor-glow" aria-hidden="true"></div>
+
+  <div id="app" class="app-shell">
+    <!-- Sidebar (hidden on Welcome page) -->
+    <aside id="sidebar" class="sidebar hidden">
+      <div class="brand" id="brand-home" title="Back to Welcome">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="12" width="4" height="9" rx="1" fill="#fff"/>
+            <rect x="10" y="7" width="4" height="14" rx="1" fill="#fff"/>
+            <rect x="17" y="3" width="4" height="18" rx="1" fill="#fff"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Procure<span>AI</span></div>
+          <div class="brand-sub">Spend intelligence</div>
+        </div>
+      </div>
+
+      <div class="side-label">NAVIGATION</div>
+      <nav class="nav-list" id="nav-list">
+        <button class="nav-btn active" data-page="Dashboard">
+          <span class="nav-dot"></span>Dashboard
+        </button>
+        <button class="nav-btn" data-page="Data">
+          <span class="nav-dot"></span>Data
+        </button>
+        <button class="nav-btn" data-page="AI Agent">
+          <span class="nav-dot"></span>AI Agent
+        </button>
+        <button class="nav-btn" data-page="Model">
+          <span class="nav-dot"></span>Model
+        </button>
+      </nav>
+
+      <div id="forecast-controls" class="forecast-controls hidden">
+        <div class="side-divider"></div>
+        <div class="side-label">FORECAST SETTINGS</div>
+        <label class="field-label" for="sel-year">Year</label>
+        <select id="sel-year" class="select-input"></select>
+        <label class="field-label" for="sel-month">Month</label>
+        <select id="sel-month" class="select-input"></select>
+        <button id="btn-run-prediction" class="btn-primary full-w" style="margin-top: 14px; padding: 10px 14px; font-size: 0.86rem;">
+          Run Prediction
+        </button>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="status-pill">
+          <span class="pulse-dot"></span>
+          <span id="db-status-label">PostgreSQL · LightGBM</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main View -->
+    <main id="main-content" class="main-content">
+      <!-- Welcome Page -->
+      <section id="page-Welcome" class="page active">
+        <div class="welcome-wrap">
+          <div class="welcome-orb" aria-hidden="true"></div>
+          <div class="welcome-hero">
+            <div class="welcome-logo">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none">
+                <rect x="3" y="12" width="4" height="9" rx="1" fill="#fff"/>
+                <rect x="10" y="7" width="4" height="14" rx="1" fill="#fff"/>
+                <rect x="17" y="3" width="4" height="18" rx="1" fill="#fff"/>
+              </svg>
+            </div>
+            <div class="welcome-pill">SPEND INTELLIGENCE PLATFORM</div>
+            <h1 class="welcome-title">Procure<span>AI</span></h1>
+            <div class="welcome-headline">See through your procurement data</div>
+            <p class="welcome-desc">
+              Forecast spend, surface risks, and get clear answers from your data.
+            </p>
+          </div>
+
+          <div id="welcome-kpis" class="welcome-grid"></div>
+          <div id="welcome-empty" class="alert alert-info hidden">
+            No processed procurement data found yet.
+          </div>
+
+          <button id="btn-launch" class="btn-primary btn-shine full-w" style="margin-top: 26px;">
+            Launch dashboard →
+          </button>
+        </div>
+      </section>
+
+      <!-- Dashboard Page -->
+      <section id="page-Dashboard" class="page">
+        <div class="page-head">
+          <div>
+            <h2 class="page-title">Procurement spend forecasting</h2>
+            <p class="page-sub">Real-time spend analytics, supplier distribution, and LightGBM projection</p>
+          </div>
+          <div id="dash-range-pill" class="meta-pill"></div>
+        </div>
+
+        <div id="dash-empty" class="alert alert-warn hidden">
+          No data found. Run the ETL pipeline first.
+        </div>
+        <div id="dash-body">
+          <div id="dash-kpis" class="kpi-grid-4"></div>
+
+          <div class="sec-bar">Analytics</div>
+          <div class="tabs">
+            <button class="tab-btn active" data-tab-group="dash" data-tab="trend">Spend trend</button>
+            <button class="tab-btn" data-tab-group="dash" data-tab="suppliers">Orders &amp; suppliers</button>
+            <button class="tab-btn" data-tab-group="dash" data-tab="yearly">Yearly view</button>
+          </div>
+
+          <div class="tab-panel active" data-panel-group="dash" data-panel="trend">
+            <div class="chart-card spotlight-card">
+              <div id="chart-spend-trend" class="chart-box"></div>
+            </div>
+          </div>
+
+          <div class="tab-panel" data-panel-group="dash" data-panel="suppliers">
+            <div class="grid-2">
+              <div class="chart-card spotlight-card">
+                <div class="chart-title">Top 10 Suppliers</div>
+                <div id="chart-suppliers" class="chart-box"></div>
+              </div>
+              <div class="chart-card spotlight-card">
+                <div class="chart-title">Spend by Category</div>
+                <div id="chart-categories" class="chart-box"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-panel" data-panel-group="dash" data-panel="yearly">
+            <div class="chart-card spotlight-card">
+              <div class="chart-title">Annual Spend</div>
+              <div id="chart-yearly" class="chart-box"></div>
+            </div>
+          </div>
+
+          <div class="sec-bar">Latest forecast</div>
+          <div id="forecast-cards" class="fc-grid"></div>
+
+          <div class="sec-bar">Risk &amp; anomalies (Isolation Forest)</div>
+          <div id="anomaly-kpis" class="kpi-grid-3"></div>
+          <div class="table-wrap" id="anomaly-table-wrap" style="max-height: 260px;"></div>
+        </div>
+      </section>
+
+      <!-- Data Page -->
+      <section id="page-Data" class="page">
+        <div class="page-head">
+          <div>
+            <h2 class="page-title">Data Explorer</h2>
+            <p class="page-sub">Inspect cleaned procurement transactions and engineered forecast features</p>
+          </div>
+        </div>
+        <div id="data-empty" class="alert alert-warn hidden">
+          No data found.
+        </div>
+        <div id="data-body">
+          <div class="tabs">
+            <button class="tab-btn active" data-tab-group="data" data-tab="transactions">Transactions</button>
+            <button class="tab-btn" data-tab-group="data" data-tab="forecast">Forecast Dataset</button>
+          </div>
+
+          <div class="tab-panel active" data-panel-group="data" data-panel="transactions">
+            <div class="filter-bar">
+              <div>
+                <label class="field-label" for="filter-search">Search</label>
+                <input id="filter-search" type="text" class="text-input" placeholder="Item, supplier, ID, buyer..." />
+              </div>
+              <div>
+                <label class="field-label" for="filter-cat">Category</label>
+                <select id="filter-cat" class="select-input"></select>
+              </div>
+              <div>
+                <label class="field-label" for="filter-sup">Supplier</label>
+                <select id="filter-sup" class="select-input"></select>
+              </div>
+            </div>
+            <div id="tx-metrics" class="kpi-grid-3"></div>
+            <div class="table-wrap" id="tx-table-wrap"></div>
+            <div style="margin-top: 14px;">
+              <a id="btn-dl-tx" class="btn-secondary inline-btn" href="/api/data/transactions/download">Download CSV</a>
+            </div>
+          </div>
+
+          <div class="tab-panel" data-panel-group="data" data-panel="forecast">
+            <div id="fc-caption" class="muted-caption"></div>
+            <div class="table-wrap" id="fc-table-wrap"></div>
+            <div style="margin-top: 14px;">
+              <a class="btn-secondary inline-btn" href="/api/data/forecast/download">Download CSV</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- AI Agent Page -->
+      <section id="page-AI Agent" class="page">
+        <div class="page-head">
+          <div>
+            <h2 class="page-title" style="margin-bottom: 4px;">AI Agent</h2>
+            <p class="page-sub">Procurement intelligence assistant · Powered by Groq</p>
+          </div>
+          <button id="btn-clear-chat" class="btn-secondary">Clear Chat</button>
+        </div>
+
+        <div id="ai-suggestions" class="sug-grid"></div>
+        <div class="side-divider"></div>
+
+        <div id="chat-messages" class="chat-messages">
+          <div class="chat-empty-hint">Select a prompt above or ask any question about spend, suppliers, or risks.</div>
+        </div>
+
+        <form id="chat-form" class="chat-form">
+          <input id="chat-input" type="text" class="text-input" placeholder="Ask anything about your procurement data ..." autocomplete="off" />
+          <button type="submit" id="chat-send" class="btn-primary">Send</button>
+        </form>
+      </section>
+
+      <!-- Model Page -->
+      <section id="page-Model" class="page">
+        <div class="page-head">
+          <div>
+            <h2 class="page-title">Model Performance</h2>
+            <p class="page-sub">Benchmark MAE comparison and top LightGBM feature drivers</p>
+          </div>
+        </div>
+        <div id="model-empty" class="alert alert-info hidden">
+          Run <code>python train_model.py</code> first.
+        </div>
+        <div id="model-body">
+          <div class="chart-card spotlight-card" style="margin-bottom: 16px;">
+            <div class="chart-title">MAE Comparison (Lower is Better)</div>
+            <div id="chart-model-comp" class="chart-box"></div>
+          </div>
+          <div class="table-wrap" id="model-comp-table" style="max-height: 220px;"></div>
+          <div id="model-best-banner" class="alert alert-success hidden" style="margin-top: 12px;"></div>
+          <div class="side-divider"></div>
+          <div class="chart-card spotlight-card">
+            <div class="chart-title">Top Feature Importance</div>
+            <div id="chart-feat-imp" class="chart-box"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Left-side Floating Chatbot Launcher & Drawer -->
+  <div id="left-chat-root" class="left-chat-root">
+    <div id="left-chat-panel" class="left-chat-panel hidden" role="dialog" aria-label="ProcureAI Assistant">
+      <div class="left-chat-head">
+        <div class="left-chat-head-left">
+          <div class="left-chat-avatar">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+              <path d="M12 3C7.03 3 3 6.58 3 11c0 2.04.86 3.9 2.28 5.31L4 21l4.86-1.62C9.84 19.78 10.9 20 12 20c4.97 0 9-3.58 9-8s-4.03-9-9-9z" fill="#fff"/>
+            </svg>
+          </div>
+          <div>
+            <div class="left-chat-title">ProcureAI Assistant</div>
+            <div class="left-chat-sub">Groq AI · Live Procurement Context</div>
+          </div>
+        </div>
+        <div class="left-chat-actions">
+          <button id="left-chat-clear" class="icon-btn" title="Clear chat" type="button">↺</button>
+          <button id="left-chat-close" class="icon-btn" title="Close" type="button">✕</button>
+        </div>
+      </div>
+
+      <div id="left-chat-sugs" class="left-chat-sugs"></div>
+      <div id="left-chat-messages" class="left-chat-messages"></div>
+
+      <form id="left-chat-form" class="left-chat-form">
+        <input id="left-chat-input" type="text" class="text-input" placeholder="Ask about spend, suppliers..." autocomplete="off" />
+        <button type="submit" id="left-chat-send" class="btn-primary" style="padding: 9px 14px; font-size: 0.84rem;">Send</button>
+      </form>
+    </div>
+
+    <button id="left-chat-toggle" class="left-chat-fab" type="button" aria-expanded="false" aria-controls="left-chat-panel">
+      <span class="left-chat-fab-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <path d="M12 3C7.03 3 3 6.58 3 11c0 2.04.86 3.9 2.28 5.31L4 21l4.86-1.62C9.84 19.78 10.9 20 12 20c4.97 0 9-3.58 9-8s-4.03-9-9-9z" fill="#fff"/>
+        </svg>
+      </span>
+      <span class="left-chat-fab-label">AI Chat</span>
+    </button>
+  </div>
+
+  <div id="chart-tooltip" class="chart-tooltip hidden"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
